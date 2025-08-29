@@ -21,22 +21,22 @@ logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [START] started 
 
 
 current_model = None
-def load_audio(req_audio_model,req_device,req_compute_type):
+def load_audio(req_audio_model,req_audio_device,req_audio_compute_type):
     try:
         global current_model
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [START] [load_audio] trying to start WhisperModel with req_audio_model: {req_audio_model}')
         if current_model is None:
-            current_model = WhisperModel(req_audio_model, device=req_device, compute_type=req_compute_type)
+            current_model = WhisperModel(req_audio_model, device=req_audio_device, compute_type=req_audio_compute_type)
             print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [START] [load_audio] [success] WhisperModel started!')
     
     except Exception as e:
             print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [START] [load_audio] [error] Failed to load WhisperModel')
             raise
 
-def transcribe_audio(audio_model,audio_path,device,compute_type):
+def transcribe_audio(audio_model,audio_path,audio_device,audio_compute_type):
     try:
-        print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [transcribe_audio] trying to load WhisperModel audio_model: {audio_model} device: {device} compute_type: {compute_type} audio_path: {audio_path} ...')
-        load_audio(audio_model,device,compute_type)
+        print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [transcribe_audio] trying to load WhisperModel audio_model: {audio_model} audio_device: {audio_device} audio_compute_type: {audio_compute_type} audio_path: {audio_path} ...')
+        load_audio(audio_model,audio_device,audio_compute_type)
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [transcribe_audio] WhisperModel loaded!')
         
         start_time = time.time()
@@ -97,8 +97,13 @@ async def fnaudio(request: Request):
         if req_data["method"] == "transcribe":
             print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [{req_data["method"]}] trying to transcribe ...')
             logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [{req_data["method"]}] trying to transcribe ...')
-            res_transcribe = transcribe_audio(req_data["audio_model"],req_data["audio_path"],req_data["device"],req_data["compute_type"])
-            return JSONResponse({"result_status": 200, "result_data": f'{res_transcribe}'})
+            result = transcribe_audio(
+                    req_data["audio_model"],
+                    req_data["audio_path"],
+                    req_data["audio_device"],
+                    req_data["audio_compute_type"]
+            )
+            return JSONResponse({"result_status": 200, "result_data": f'{result}'})
 
 
     except Exception as e:

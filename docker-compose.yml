@@ -59,21 +59,21 @@ services:
       - redis
     restart: unless-stopped
   
-  imgg:
+  image:
     build:
-      context: ./imgg
+      context: ./image
     ports:
       - "1374:1374"
     networks:
       - sys_net
-    container_name: container_imgg
+    container_name: container_image
     environment:
-      - IMGG_IP=0.0.0.0
-      - IMGG_PORT=1374
+      - IMGAGE_IP=0.0.0.0
+      - IMGAGE_PORT=1374
       - REDIS_PORT=6379
       - NVIDIA_VISIBLE_DEVICES=all
     volumes:
-      - ./imgg:/usr/src/app
+      - ./image:/usr/src/app
       - ./utils:/usr/src/app/utils    
       - ../logs:/usr/src/app/logs
       - /models:/models
@@ -109,21 +109,21 @@ services:
     restart: unless-stopped
   
       
-  vid:
+  video:
     build:
-      context: ./vid
+      context: ./video
     ports:
       - "1376:1376"
     networks:
       - sys_net
-    container_name: container_vid
+    container_name: container_video
     environment:
-      - VID_IP=0.0.0.0
-      - VID_PORT=1376
+      - VIDEO_IP=0.0.0.0
+      - VIDEO_PORT=1376
       - REDIS_PORT=6379
       - NVIDIA_VISIBLE_DEVICES=all
     volumes:
-      - ./vid:/usr/src/app
+      - ./video:/usr/src/app
       - ./utils:/usr/src/app/utils    
       - ../logs:/usr/src/app/logs
       - /models:/models
@@ -246,6 +246,8 @@ services:
       - FRONTEND_PORT=7860
       - BACKEND_PORT=7861
       - AUDIO_PORT=8000
+      - IMGAGE_PORT=1374
+      - VIDEO_PORT=1374
       - NVIDIA_VISIBLE_DEVICES=all
     volumes:
       - ./frontend:/usr/src/app

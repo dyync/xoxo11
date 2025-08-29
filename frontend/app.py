@@ -890,14 +890,20 @@ def toggle_load_create(choice):
 
 
                 
-def toggle_compute_type(device):
+def toggle_audio_compute_type(device):
     
     if device == 'cpu':
         return gr.update(choices=["int8"], value="int8")
     
     return gr.update(choices=["int8_float16", "float16"], value="float16")
 
-
+                
+def toggle_image_compute_type(device):
+    
+    if device == 'cpu':
+        return gr.update(choices=["int8"], value="int8")
+    
+    return gr.update(choices=["torch.float16", "torch.float32"], value="torch.float16")
 
 
 
@@ -906,57 +912,118 @@ def get_audio_path(audio_file):
     req_file = audio_file
     return [f'req_file: {req_file}', f'{req_file}']
 
-def transcribe_audio(audio_model,audio_path,device,compute_type):  
+def audio_transcribe(audio_model,audio_path,audio_device,audio_compute_type):  
     try:
-        print(f'[transcribe_audio] audio_path ... {audio_path}')
-        logging.info(f'[transcribe_audio] audio_path ... {audio_path}')
+        print(f'[audio_transcribe] audio_path ... {audio_path}')
+        logging.info(f'[audio_transcribe] audio_path ... {audio_path}')
       
         AUDIO_URL = f'http://container_audio:{os.getenv("AUDIO_PORT")}/t'
 
-        print(f'[transcribe_audio] AUDIO_URL ... {AUDIO_URL}')
-        logging.info(f'[transcribe_audio] AUDIO_URL ... {AUDIO_URL}')
+        print(f'[audio_transcribe] AUDIO_URL ... {AUDIO_URL}')
+        logging.info(f'[audio_transcribe] AUDIO_URL ... {AUDIO_URL}')
 
-        print(f'[transcribe_audio] getting status ... ')
-        logging.info(f'[transcribe_audio] getting status ... ')
+        print(f'[audio_transcribe] getting status ... ')
+        logging.info(f'[audio_transcribe] getting status ... ')
         
         response = requests.post(AUDIO_URL, json={
             "method": "status"
         }, timeout=600)
 
         if response.status_code == 200:          
-            print(f'[transcribe_audio] >> got response == 200 ... building json ... {response}')
-            logging.info(f'[transcribe_audio] >> got response == 200 ... building json ... {response}')
+            print(f'[audio_transcribe] >> got response == 200 ... building json ... {response}')
+            logging.info(f'[audio_transcribe] >> got response == 200 ... building json ... {response}')
             res_json = response.json()    
-            print(f'[transcribe_audio] >> got res_json ... {res_json}')
-            logging.info(f'[transcribe_audio] >> got res_json ... {res_json}')
+            print(f'[audio_transcribe] >> got res_json ... {res_json}')
+            logging.info(f'[audio_transcribe] >> got res_json ... {res_json}')
 
             if res_json["result_data"] == "ok":
-                print(f'[transcribe_audio] >> status: "ok" ... starting transcribe .... ')
-                logging.info(f'[transcribe_audio] >> status: "ok" ... starting transcribe .... ')
+                print(f'[audio_transcribe] >> status: "ok" ... starting transcribe .... ')
+                logging.info(f'[audio_transcribe] >> status: "ok" ... starting transcribe .... ')
       
                 response = requests.post(AUDIO_URL, json={
                     "method": "transcribe",
                     "audio_model": audio_model,
                     "audio_path": audio_path,
-                    "device": device,
-                    "compute_type": compute_type
+                    "audio_device": audio_device,
+                    "audio_compute_type": audio_compute_type
                 })
 
-                print(f'[transcribe_audio] >> got response #22222 == 200 ... building json ... {response}')
-                logging.info(f'[transcribe_audio] >> got response #22222 == 200 ... building json ... {response}')
+                print(f'[audio_transcribe] >> got response #22222 == 200 ... building json ... {response}')
+                logging.info(f'[audio_transcribe] >> got response #22222 == 200 ... building json ... {response}')
                 
                 res_json = response.json()
    
-                print(f'[transcribe_audio] >> #22222 got res_json ... {res_json}')
-                logging.info(f'[transcribe_audio] >> #22222 got res_json ... {res_json}')
+                print(f'[audio_transcribe] >> #22222 got res_json ... {res_json}')
+                logging.info(f'[audio_transcribe] >> #22222 got res_json ... {res_json}')
                 
                 if res_json["result_status"] == 200:
                     return f'{res_json["result_data"]}'
                 else: 
                     return 'Error :/'
             else:
-                print('[transcribe_audio] ERROR AUDIO SERVER DOWN!?')
-                logging.info('[transcribe_audio] ERROR AUDIO SERVER DOWN!?')
+                print('[audio_transcribe] ERROR AUDIO SERVER DOWN!?')
+                logging.info('[audio_transcribe] ERROR AUDIO SERVER DOWN!?')
+                return 'Error :/'
+
+    except Exception as e:
+        return f'Error: {e}'
+
+
+
+
+
+def image_generate(image_model,image_prompt,image_path,image_device,image_compute_type):  
+    try:
+        print(f'[image_generate] image_path ... {image_path}')
+        logging.info(f'[image_generate] image_path ... {image_path}')
+      
+        IMAGE_URL = f'http://container_image:{os.getenv("IMAGE_PORT")}/generate'
+
+        print(f'[image_generate] IMAGE_URL ... {IMAGE_URL}')
+        logging.info(f'[image_generate] IMAGE_URL ... {IMAGE_URL}')
+
+        print(f'[image_generate] getting status ... ')
+        logging.info(f'[image_generate] getting status ... ')
+        
+        response = requests.post(IMAGE_URL, json={
+            "method": "status"
+        }, timeout=600)
+
+        if response.status_code == 200:          
+            print(f'[image_generate] >> got response == 200 ... building json ... {response}')
+            logging.info(f'[image_generate] >> got response == 200 ... building json ... {response}')
+            res_json = response.json()    
+            print(f'[image_generate] >> got res_json ... {res_json}')
+            logging.info(f'[image_generate] >> got res_json ... {res_json}')
+
+            if res_json["result_data"] == "ok":
+                print(f'[image_generate] >> status: "ok" ... starting to generate image .... ')
+                logging.info(f'[image_generate] >> status: "ok" ... starting to generate image .... ')
+      
+                response = requests.post(IMAGE_URL, json={
+                    "method": "generate_image",
+                    "image_model": image_model,
+                    "image_prompt": image_prompt,
+                    "image_path": image_path,
+                    "image_device": image_device,
+                    "image_compute_type": image_compute_type
+                })
+
+                print(f'[image_generate] >> got response #22222 == 200 ... building json ... {response}')
+                logging.info(f'[image_generate] >> got response #22222 == 200 ... building json ... {response}')
+                
+                res_json = response.json()
+   
+                print(f'[image_generate] >> #22222 got res_json ... {res_json}')
+                logging.info(f'[image_generate] >> #22222 got res_json ... {res_json}')
+                
+                if res_json["result_status"] == 200:
+                    return f'{res_json["result_data"]}'
+                else: 
+                    return 'Error :/'
+            else:
+                print('[image_generate] ERROR IMAGE SERVER DOWN!?')
+                logging.info('[image_generate] ERROR IMAGE SERVER DOWN!?')
                 return 'Error :/'
 
     except Exception as e:
@@ -2016,23 +2083,40 @@ def create_app():
         with gr.Tabs() as fun_tabs:
         
             with gr.TabItem("Audio", id=0):
-                with gr.Row(visible=True) as row_vllm_audio:
+                with gr.Row(visible=True) as row_audio:
                     with gr.Column(scale=2):
                         with gr.Accordion(("Audio"), open=True, visible=True) as acc_audio:
                             audio_input = gr.Audio(label="Upload Audio", type="filepath")
                             audio_model=gr.Dropdown(defaults_frontend['audio_models'], label="Model size", info="Select a Faster-Whisper model")
                             
-                            device=gr.Radio(["cpu", "cuda"], value="cpu", label="Select architecture", info="Your system supports CUDA!. Make sure all drivers installed. /checkcuda if cuda")
-                            compute_type=gr.Radio(["int8"], value="int8", label="Compute type", info="Select a compute type")
+                            audio_device=gr.Radio(["cpu", "cuda"], value="cpu", label="Select architecture", info="Your system supports CUDA!. Make sure all drivers installed. /checkcuda if cuda")
+                            audio_compute_type=gr.Radio(["int8"], value="int8", label="Compute type", info="Select a compute type")
                 
                     with gr.Column(scale=1):
                         with gr.Row() as vllm_prompt_output:
                             audio_path = gr.Textbox(visible=True)
-                            text_output = gr.Textbox(label="Transcription", lines=8)
+                            audio_output = gr.Textbox(label="Transcription", lines=8)
                         with gr.Row() as vllm_prompt:
-                            transcribe_btn = gr.Button("Transcribe")
+                            audio_transcribe_btn = gr.Button("Transcribe")
+                        
+            with gr.TabItem("Image", id=1):
+                with gr.Row(visible=True) as row_image:
+                    with gr.Column(scale=2):
+                        with gr.Accordion(("Image"), open=True, visible=True) as acc_image:
+                            image_prompt = gr.Textbox(label="Prompt", lines=4)
+                            image_model=gr.Dropdown(defaults_frontend['image_models'], label="Model ID", info="Select a Image model")
+                            
+                            image_device=gr.Radio(["cpu", "cuda"], value="cpu", label="Select architecture", info="Your system supports CUDA!. Make sure all drivers installed. /checkcuda if cuda")
+                            image_compute_type=gr.Radio(["int8"], value="int8", label="Compute type", info="Select a compute type")
+                
+                    with gr.Column(scale=1):
+                        with gr.Row() as vllm_prompt_output:
+                            image_path = gr.Textbox(visible=True)
+                            image_output = gr.Textbox(label="Transcription", lines=8)
+                        with gr.Row() as vllm_prompt:
+                            image_generate_btn = gr.Button("Transcribe")
                                     
-            with gr.TabItem("Interface", id=1):
+            with gr.TabItem("Interface", id=2):
                 with gr.Row(visible=True) as row_interface:
                     with gr.Column(scale=2):
                         with gr.Accordion(("Interface"), open=True, visible=True) as acc_interface:
@@ -2066,12 +2150,18 @@ def create_app():
                         with gr.Row() as vllm_prompt:
                             interface_btn = gr.Button("Load Gradio Interface")
        
-        transcribe_btn.click(
+        audio_transcribe_btn.click(
             get_audio_path,
             audio_input,
-            [text_output,audio_path]
+            [audio_output,audio_path]
             ).then(
-            transcribe_audio,
+            audio_transcribe,
+            [audio_model,audio_path,device,compute_type],
+            text_output
+        )
+       
+        image_generate_btn.click(
+            audio_transcribe,
             [audio_model,audio_path,device,compute_type],
             text_output
         )
@@ -2396,10 +2486,19 @@ def create_app():
         
         
         
-        device.change(
-            toggle_compute_type,
-            device,
-            [compute_type]
+        audio_compute_type.change(
+            toggle_audio_compute_type,
+            audio_device,
+            [audio_compute_type]
+        )
+        
+        
+                
+        
+        image_compute_type.change(
+            toggle_image_compute_type,
+            image_device,
+            [image_compute_type]
         )
         
         

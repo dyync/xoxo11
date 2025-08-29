@@ -1,3 +1,12 @@
+how to change the pipeline by a query to this:
+
+pipe = SanaSprintPipeline.from_pretrained(
+    MODEL_CONFIG[MODEL_CHOICE],
+    torch_dtype=torch.float16
+)
+
+for this code:
+
 import uvicorn
 import redis.asyncio as redis
 import time
@@ -107,11 +116,11 @@ async def generate(request: Request):
             logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [generate_image] trying to generate image...')
             
             result = generate_image(
-                req_data["model_id"],
-                req_data["prompt"],
-                req_data["device"],
-                eval(req_data["torch_dtype"]),  # Converts string to torch.dtype
-                req_data.get("output_path", "generated_image.png")
+                req_data["image_model"],
+                req_data["image_prompt"],
+                req_data["image_device"],
+                eval(req_data["image_compute_type"]),  # Converts string to torch.dtype
+                req_data["image_path"],
             )
             
             return JSONResponse({"result_status": 200, "result_data": result})

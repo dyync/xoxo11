@@ -23,6 +23,9 @@
             "mobiuslabsgmbh/faster-whisper-large-v3-turbo",
             "mobiuslabsgmbh/faster-whisper-large-v3-turbo"
         ],
+        "image_models": [
+            "stabilityai/stable-diffusion-2"
+        ],
         "vllm_supported_architectures": [
             "aquilaforcausallm",
             "aquilamodel",
