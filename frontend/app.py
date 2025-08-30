@@ -2114,7 +2114,7 @@ def create_app():
                     with gr.Column(scale=1):
                         with gr.Row() as vllm_prompt_output:
                             image_path = gr.Textbox(visible=True)
-                            image_output = gr.Image(value=image_url, label="Displayed Image")
+                            image_output = gr.Image(value="sp5rk.png", label="Displayed Image")
                         with gr.Row() as vllm_prompt:
                             image_generate_btn = gr.Button("Image generate")
                                     
