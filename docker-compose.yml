@@ -68,8 +68,8 @@ services:
       - sys_net
     container_name: container_image
     environment:
-      - IMGAGE_IP=0.0.0.0
-      - IMGAGE_PORT=1374
+      - IMAGE_IP=0.0.0.0
+      - IMAGE_PORT=1374
       - REDIS_PORT=6379
       - NVIDIA_VISIBLE_DEVICES=all
     volumes:
@@ -246,8 +246,9 @@ services:
       - FRONTEND_PORT=7860
       - BACKEND_PORT=7861
       - AUDIO_PORT=8000
-      - IMGAGE_PORT=1374
-      - VIDEO_PORT=1374
+      - IMAGE_PORT=1374
+      - TTS_PORT=1375
+      - VIDEO_PORT=1376
       - NVIDIA_VISIBLE_DEVICES=all
     volumes:
       - ./frontend:/usr/src/app
