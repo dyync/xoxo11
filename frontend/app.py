@@ -972,10 +972,10 @@ def audio_transcribe(audio_model,audio_path,audio_device,audio_compute_type):
 
 
 
-def image_generate(image_model,image_prompt,image_path,image_device,image_compute_type):  
+def image_generate(image_model,image_prompt,image_device,image_compute_type):  
     try:
-        print(f'[image_generate] image_path ... {image_path}')
-        logging.info(f'[image_generate] image_path ... {image_path}')
+        print(f'[image_generate] starting ...')
+        logging.info(f'[image_generate] starting ...')
       
         IMAGE_URL = f'http://container_image:{os.getenv("IMAGE_PORT")}/generate'
 
@@ -1004,7 +1004,6 @@ def image_generate(image_model,image_prompt,image_path,image_device,image_comput
                     "method": "generate_image",
                     "image_model": image_model,
                     "image_prompt": image_prompt,
-                    "image_path": image_path,
                     "image_device": image_device,
                     "image_compute_type": image_compute_type
                 })
@@ -2164,7 +2163,7 @@ def create_app():
        
         image_generate_btn.click(
             image_generate,
-            [image_model,image_prompt,image_path,image_device,image_compute_type],
+            [image_model,image_prompt,image_device,image_compute_type],
             [image_output,image_path]
         )
 

@@ -35,7 +35,7 @@ def load_model(model_id, device, torch_dtype):
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [START] [load_model] [error] Failed to load model: {e}')
         raise
 
-def generate_image(model_id, prompt, device, torch_dtype, output_path="generated_image.png"):
+def generate_image(model_id, prompt, device, torch_dtype, output_path):
     try:
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [generate_image] trying to load model: {model_id}')
         load_model(model_id, device, torch_dtype)
@@ -43,6 +43,7 @@ def generate_image(model_id, prompt, device, torch_dtype, output_path="generated
         
         start_time = time.time()
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [generate_image] generating image for prompt: {prompt}')
+        print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [generate_image] generating image for output_path: {output_path}')
         
         image = current_model(prompt).images[0]
         image.save(output_path)
@@ -61,6 +62,21 @@ def generate_image(model_id, prompt, device, torch_dtype, output_path="generated
             "error": str(e),
             "status": "failed"
         }
+
+
+
+def prompt_to_filename(prompt, extension="png", add_timestamp=False):
+    filename = prompt.lower()
+    filename = re.sub(r'[^\w\s-]', '', filename)
+    filename = re.sub(r'[-\s]+', '_', filename)
+    filename = filename.strip('_')
+
+    if add_timestamp:
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        filename = f"{filename}_{timestamp}"
+    
+    return f"{filename}.{extension}"
+
 
 redis_connection = None
 
@@ -105,13 +121,20 @@ async def generate(request: Request):
         if req_data["method"] == "generate_image":
             print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [generate_image] trying to generate image...')
             logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [generate_image] trying to generate image...')
+
+
+            req_image_path = prompt_to_filename(req_data["image_prompt"])
+
+            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [generate_image] req_image_path: {req_image_path}')
+            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [generate_image] req_image_path: {req_image_path}')
+
             
             result = generate_image(
                 req_data["image_model"],
                 req_data["image_prompt"],
                 req_data["image_device"],
                 eval(req_data["image_compute_type"]),  # Converts string to torch.dtype
-                req_data["image_path"],
+                req_image_path
             )
             print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [generate_image] result {result}')
             logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [generate_image] result {result}')
