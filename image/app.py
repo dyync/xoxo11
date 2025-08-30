@@ -122,6 +122,8 @@ async def generate(request: Request):
                 eval(req_data["image_compute_type"]),  # Converts string to torch.dtype
                 req_data["image_path"],
             )
+            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [generate_image] result {result}')
+            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [generate_image] result {result}')
             
             return JSONResponse({"result_status": 200, "result_data": result})
             

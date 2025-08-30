@@ -1015,16 +1015,18 @@ def image_generate(image_model,image_prompt,image_path,image_device,image_comput
                 res_json = response.json()
    
                 print(f'[image_generate] >> #22222 got res_json ... {res_json}')
-                logging.info(f'[image_generate] >> #22222 got res_json ... {res_json}')
+                logging.info(f'[image_generate] >> #22222 got res_json ... {res_json}')   
+                print(f'[image_generate] >> #22222 got res_json["result_data"]["output_path"] ... {res_json["result_data"]["output_path"]}')
+                logging.info(f'[image_generate] >> #22222 got res_json["result_data"]["output_path"] ... {res_json["result_data"]["output_path"]}')
                 
                 if res_json["result_status"] == 200:
-                    return f'{res_json["result_data"]}'
+                    return f'{res_json["result_data"]["output_path"]}',f'{res_json["result_data"]["result_data"]["processing_time"]}'
                 else: 
-                    return 'Error :/'
+                    return 'Error :/','Error :/'
             else:
                 print('[image_generate] ERROR IMAGE SERVER DOWN!?')
                 logging.info('[image_generate] ERROR IMAGE SERVER DOWN!?')
-                return 'Error :/'
+                return 'Error :/','Error :/''
 
     except Exception as e:
         return f'Error: {e}'
@@ -2112,9 +2114,9 @@ def create_app():
                     with gr.Column(scale=1):
                         with gr.Row() as vllm_prompt_output:
                             image_path = gr.Textbox(visible=True)
-                            image_output = gr.Textbox(label="Transcription", lines=8)
+                            image_output = gr.Image(value=image_url, label="Displayed Image")
                         with gr.Row() as vllm_prompt:
-                            image_generate_btn = gr.Button("Transcribe")
+                            image_generate_btn = gr.Button("Image generate")
                                     
             with gr.TabItem("Interface", id=2):
                 with gr.Row(visible=True) as row_interface:
@@ -2156,14 +2158,14 @@ def create_app():
             [audio_output,audio_path]
             ).then(
             audio_transcribe,
-            [audio_model,audio_path,device,compute_type],
-            text_output
+            [audio_model,audio_path,audio_device,audio_compute_type],
+            audio_output
         )
        
         image_generate_btn.click(
-            audio_transcribe,
-            [audio_model,audio_path,device,compute_type],
-            text_output
+            image_generate,
+            [image_model,image_prompt,image_path,image_device,image_compute_type],
+            [image_output,image_path]
         )
 
         # aaaa
