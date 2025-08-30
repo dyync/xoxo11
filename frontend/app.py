@@ -890,7 +890,7 @@ def toggle_load_create(choice):
 
 
                 
-def toggle_audio_compute_type(device):
+def toggle_audio_device(device):
     
     if device == 'cpu':
         return gr.update(choices=["int8"], value="int8")
@@ -898,7 +898,7 @@ def toggle_audio_compute_type(device):
     return gr.update(choices=["int8_float16", "float16"], value="float16")
 
                 
-def toggle_image_compute_type(device):
+def toggle_image_device(device):
     
     if device == 'cpu':
         return gr.update(choices=["int8"], value="int8")
@@ -2488,8 +2488,8 @@ def create_app():
         
         
         
-        audio_compute_type.change(
-            toggle_audio_compute_type,
+        audio_device.change(
+            toggle_audio_device,
             audio_device,
             [audio_compute_type]
         )
@@ -2497,8 +2497,8 @@ def create_app():
         
                 
         
-        image_compute_type.change(
-            toggle_image_compute_type,
+        image_device.change(
+            toggle_image_device,
             image_device,
             [image_compute_type]
         )
