@@ -1,12 +1,3 @@
-how to change the pipeline by a query to this:
-
-pipe = SanaSprintPipeline.from_pretrained(
-    MODEL_CONFIG[MODEL_CHOICE],
-    torch_dtype=torch.float16
-)
-
-for this code:
-
 import uvicorn
 import redis.asyncio as redis
 import time
