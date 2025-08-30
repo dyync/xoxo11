@@ -1026,7 +1026,7 @@ def image_generate(image_model,image_prompt,image_path,image_device,image_comput
             else:
                 print('[image_generate] ERROR IMAGE SERVER DOWN!?')
                 logging.info('[image_generate] ERROR IMAGE SERVER DOWN!?')
-                return 'Error :/','Error :/''
+                return 'Error :/','Error :/'
 
     except Exception as e:
         return f'Error: {e}'

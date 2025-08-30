@@ -123,4 +123,4 @@ async def generate(request: Request):
         return JSONResponse({"result_status": 500, "result_data": str(e)})
 
 if __name__ == "__main__":
-    uvicorn.run(app, host=f'{os.getenv("IMGG_IP")}', port=int(os.getenv("IMGG_PORT")))
+    uvicorn.run(app, host=f'{os.getenv("IMAGE_IP")}', port=int(os.getenv("IMAGE_PORT")))
